@@ -7,6 +7,8 @@ export class Sound {
   private musicGain!: GainNode;
   private noise!: AudioBuffer;
   musicOn = true;
+  /** false = todo el sonido silenciado (motor, efectos y música). */
+  soundOn = true;
   private step = 0;
   private nextTime = 0;
 
@@ -14,7 +16,7 @@ export class Sound {
     if (this.ctx) { this.ctx.resume(); return; }
     const ctx = (this.ctx = new AudioContext());
     this.master = ctx.createGain();
-    this.master.gain.value = 0.6;
+    this.master.gain.value = this.soundOn ? 0.6 : 0;
     this.master.connect(ctx.destination);
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -52,6 +54,12 @@ export class Sound {
     this.musicGain.connect(this.master);
     this.nextTime = ctx.currentTime + 0.1;
     setInterval(() => this.schedule(), 25);
+  }
+
+  toggleSound() {
+    this.soundOn = !this.soundOn;
+    if (this.master) this.master.gain.setTargetAtTime(this.soundOn ? 0.6 : 0, this.ctx!.currentTime, 0.1);
+    return this.soundOn;
   }
 
   toggleMusic() {
