@@ -96,6 +96,9 @@ async function main() {
   const peds = new Peds(graph, pedSprites, atlas.rects, mobile ? 40 : 60);
   const input = new Input();
   const sound = new Sound();
+  // ?muted: arranca sin ningún sonido y el botón ♪ / la tecla M lo activan (para incrustarlo en otras webs)
+  const startMuted = new URLSearchParams(location.search).has('muted');
+  sound.soundOn = !startMuted;
   const hud = new Hud(map);
   traffic.onHonk = (x, y) => sound.horn(Math.hypot(x - player.x, y - player.y));
   peds.onHit = (_x, _y, sp) => { sound.thud(); cam.bump(0.15 + sp * 0.005); };
@@ -137,7 +140,8 @@ async function main() {
   $('hud').hidden = false;
   if (mobile) document.documentElement.requestFullscreen?.().catch(() => {});
   const musicBtn = $('musicbtn');
-  const toggleMusic = () => (musicBtn.textContent = sound.toggleMusic() ? '♪ ON' : '♪ OFF');
+  const toggleMusic = () => (musicBtn.textContent = (startMuted ? sound.toggleSound() : sound.toggleMusic()) ? '♪ ON' : '♪ OFF');
+  if (startMuted) musicBtn.textContent = '♪ OFF';
   musicBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); toggleMusic(); });
 
   const circ: number[] = [], ocirc: number[] = [];
